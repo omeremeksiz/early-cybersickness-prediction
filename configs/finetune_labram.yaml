@@ -1,0 +1,86 @@
+seed: [42, 43, 44]
+
+dataset:
+  npz: data/ETH/processed_eeg_dataset.npz
+  task: forecasting
+  input_windows: 5
+  forecast_windows: 20
+  gap_windows: 0
+  max_gap_windows: 0
+  max_input_windows: 5
+  max_forecast_windows: 20
+  level_tau: 0.20
+  stride: 1
+  channel_remap: [10, 11, 2, 4, 1, 5, 0, 6, 14, 15, 18, 19, 12, 23, 13, 22, 3, 7, 8]
+  batch_size: 64
+  num_workers: 4
+  pin_memory: true
+  drop_last: false
+  patch_num: 15
+  patch_size: 200
+  folds: fixed
+
+model:
+  task: cls
+  num_targets: 1
+  freeze_backbone: true
+  freeze_backbone_blocks: 0
+  pretrained_path: outputs/checkpoints/labram.pth
+  model_key: model|module
+  filter_prefix: student.
+  load_prefix: ""
+  head_type: mlp
+  head_dropout: 0.2
+  head_hidden_dims: [256, 128]
+  backbone:
+    embed_dim: 200
+    depth: 12
+    num_heads: 10
+    out_chans: 8
+    mlp_ratio: 4.0
+    qkv_bias: false
+    drop_rate: 0.0
+    attn_drop_rate: 0.0
+    drop_path_rate: 0.10
+    use_abs_pos_emb: true
+    use_qk_norm: true
+    use_mean_pooling: false
+    init_values: 0.1
+    init_scale: 0.001
+
+optimizer:
+  lr: 0.001
+  weight_decay: 0.001
+  backbone_lr_scale: 1.0
+  layer_decay: 0.65
+  scheduler:
+    type: cosine
+    cycle_epochs: 50
+    warmup_epochs: none
+    warmup_start_factor: none
+    min_lr: 0.000001
+
+loss:
+  type: bce
+
+trainer:
+  max_epochs: 50
+  accelerator: auto
+  devices: 1
+  log_every_n_steps: 25
+  enable_checkpointing: true
+  val_ratio: 0.1
+  monitor: val_loss
+  monitor_mode: min
+  early_stop_patience: 8
+  deterministic: false
+  gradient_clip_val: 1.0
+
+report:
+  threshold: 0.5
+
+wandb:
+  enabled: false
+  project: early-cybersickness-prediction
+  name: finetune_labram
+  log_model: false

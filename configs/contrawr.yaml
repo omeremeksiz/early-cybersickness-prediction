@@ -1,0 +1,59 @@
+seed: [42, 43, 44]
+
+dataset:
+  npz: data/ETH/processed_eeg_dataset.npz
+  task: forecasting
+  input_windows: 5
+  forecast_windows: 20
+  gap_windows: 0
+  max_gap_windows: 0  
+  max_input_windows: 5
+  max_forecast_windows: 20
+  level_tau: 0.20
+  stride: 1
+  num_workers: 4
+  batch_size: 64
+  pin_memory: true
+  channel_remap: [10, 11, 2, 4, 1, 5, 0, 6, 14, 15, 18, 19, 12, 23, 13, 22, 3, 7, 8, 9, 16, 17, 20, 21]
+  folds: fixed
+  target_length: 2000
+  resample_mode: linear
+
+model:
+  name: contrawr
+  task: cls
+  n_outputs: 1
+  params:
+    in_channels_eeg: 24
+    fft: 200
+    steps: 20
+
+optimizer:
+  lr: 5e-4
+  weight_decay: 0.01
+  scheduler:
+    type: cosine
+    cycle_epochs: 50
+    min_lr: 0.000001
+
+loss:
+  type: bce
+
+trainer:
+  max_epochs: 50
+  accelerator: auto
+  devices: 1
+  enable_checkpointing: true
+  val_ratio: 0.1
+  monitor: val_loss
+  monitor_mode: min
+  early_stop_patience: 10
+  log_every_n_steps: 25
+
+wandb:
+  enabled: false
+  project: early-cybersickness-prediction
+  name: contrawr
+
+report:
+  threshold: 0.5

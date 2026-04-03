@@ -1,0 +1,73 @@
+seed: [42, 43, 44]
+
+dataset:
+  npz: data/ETH/processed_eeg_dataset.npz
+  task: forecasting
+  input_windows: 5          # 5 × 3s windows -> 15s chunk
+  forecast_windows: 20
+  gap_windows: 0
+  max_gap_windows: 0
+  max_input_windows: 5
+  max_forecast_windows: 20
+  level_tau: 0.20
+  stride: 1
+  channel_remap: [10, 11, 2, 4, 1, 5, 0, 6, 14, 15, 18, 19, 12, 23, 13, 22, 3, 7, 8]
+  batch_size: 64
+  num_workers: 4
+  pin_memory: true
+  drop_last: false
+  patch_num: 30
+  patch_size: 200
+  folds: fixed
+
+model:
+  task: cls
+  num_targets: 1
+  dropout: 0.1
+  head_type: mlp
+  head_hidden_dims: [256, 128]
+  freeze_backbone: true
+  freeze_backbone_blocks: 8
+  pretrained_path: outputs/checkpoints/cbramod.pth
+  backbone:
+    in_dim: 200
+    out_dim: 200
+    d_model: 200
+    dim_feedforward: 800
+    seq_len: 30
+    n_layer: 12
+    nhead: 8
+
+optimizer:
+  lr: 0.0003
+  backbone_lr_scale: 0.02
+  weight_decay: 0.001
+  scheduler:
+    type: cosine
+    cycle_epochs: 50
+    min_lr: 0.000001
+
+loss:
+  type: bce
+
+trainer:
+  max_epochs: 50
+  accelerator: auto
+  devices: 1
+  log_every_n_steps: 25
+  enable_checkpointing: true
+  val_ratio: 0.1
+  monitor: val_loss
+  monitor_mode: min
+  early_stop_patience: 12
+  deterministic: false
+  gradient_clip_val: 1.0
+
+report:
+  threshold: 0.5
+
+wandb:
+  enabled: false
+  project: early-cybersickness-prediction
+  name: finetune_cbramod
+  log_model: false

@@ -1,0 +1,56 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+*.egg
+dist/
+build/
+.eggs/
+.Python
+
+# Virtual environments
+.venv/
+venv/
+env/
+.env
+
+# Data files — not distributed
+data/ETH/raw/
+data/ETH/processed_eeg_dataset.npz
+data/ETH/processed_eeg_cls_dataset.npz
+*.npz
+*.npy
+*.lmdb
+*.lmdb-lock
+
+# Model checkpoints
+outputs/
+*.ckpt
+*.pth
+*.pt
+
+# WandB
+wandb/
+
+# Jupyter / notebooks
+notebooks/
+*.ipynb
+.ipynb_checkpoints/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Editors / IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Secrets — never commit these
+.env
+*.key
